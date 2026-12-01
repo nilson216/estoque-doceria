@@ -80,7 +80,8 @@ protectedApi.interceptors.response.use(
 
 
     // If status is 401, try to refresh tokens (unless we're already retrying or calling the refresh endpoint)
-    if (error.response.status === 401 && !request._retry && !request.url.includes('/users/refresh-token')) {
+    // error.response is undefined on network errors (e.g. API cold start/offline)
+    if (error.response?.status === 401 &&!request._retry && !request.url.includes('/users/refresh-token')) {
       request._retry = true
       try {
         const response = await publicApi.post('/users/refresh-token', {
