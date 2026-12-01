@@ -54,10 +54,13 @@ const LoginPage = () => {
     return <Navigate to="/homepage" />
   }
   return (
-    <div className="flex h-screen w-screen flex-col items-center justify-center gap-3">
+    <div className="flex min-h-screen w-full flex-col items-center justify-center gap-3">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(handleSubmit)}>
-          <Card className="w-[500px] border-none bg-transparent p-2 shadow-none">
+        <form
+          onSubmit={form.handleSubmit(handleSubmit)}
+          className="w-full max-w-[500px]"
+        >
+          <Card className="w-full border-none bg-transparent p-2 shadow-none">
             <CardHeader className="text-center">
               <CardTitle>Entre na sua conta</CardTitle>
               <CardDescription>Insira seus dados abaixo.</CardDescription>
