@@ -23,21 +23,31 @@ export class CreateIngredientController {
         try {
             const params = httpRequest.body;
             const parsed = await createIngredientSchema.parseAsync(params);
-        
+
             const userId = httpRequest.userId || null;
-            const createdIngredient = await this.createIngredientUseCase.execute(parsed, userId);
+            const createdIngredient =
+                await this.createIngredientUseCase.execute(parsed, userId);
             return created(createdIngredient);
         } catch (error) {
             if (error instanceof ZodError) {
-                return badRequest({ message: error.errors?.[0]?.message || 'Validation error' });
+                return badRequest({
+                    message: error.errors?.[0]?.message || 'Validation error',
+                });
             }
-            console.error('CreateIngredientController unexpected error:', error && (error.stack || error.message || String(error)));
+            console.error(
+                'CreateIngredientController unexpected error:',
+                error && (error.stack || error.message || String(error)),
+            );
             // Temporary: include error detail in response to help debugging in dev.
             return {
                 statusCode: 500,
-                body: { message: 'Internal server error', detail: error && (error.stack || error.message || String(error)) },
+                body: {
+                    message: 'Internal server error',
+                    detail:
+                        error &&
+                        (error.stack || error.message || String(error)),
+                },
             };
         }
     }
 }
-

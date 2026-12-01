@@ -10,9 +10,17 @@ export class ListMovementsUseCase {
         if (arguments.length >= 3) {
             const maybeUserId = arguments[2];
             if (maybeUserId) {
-                return await this.listMovementsRepository.execute(ingredientId, params, maybeUserId);
+                return await this.listMovementsRepository.execute(
+                    ingredientId,
+                    params,
+                    maybeUserId,
+                );
             }
         }
-        return await this.listMovementsRepository.execute(ingredientId, params, userId);
+        return await this.listMovementsRepository.execute(
+            ingredientId,
+            params,
+            userId,
+        );
     }
 }

@@ -9,7 +9,10 @@ export class GetMovementByIdController {
         try {
             const id = httpRequest.params?.id;
             const userId = httpRequest.userId || null;
-            const movement = await this.getMovementByIdUseCase.execute(id, userId);
+            const movement = await this.getMovementByIdUseCase.execute(
+                id,
+                userId,
+            );
             if (!movement) return notFound();
             return ok(movement);
         } catch (error) {

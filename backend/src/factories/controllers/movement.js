@@ -1,4 +1,9 @@
-import { CreateMovementController, ListMovementsController, GetMovementByIdController, DeleteMovementController } from '../../controllers/index.js';
+import {
+    CreateMovementController,
+    ListMovementsController,
+    GetMovementByIdController,
+    DeleteMovementController,
+} from '../../controllers/index.js';
 import {
     PostgresCreateMovementRepository,
     PostgresGetIngredientByIdRepository,
@@ -8,7 +13,13 @@ import {
     PostgresDeleteMovementRepository,
     PostgresMovementSummaryRepository,
 } from '../../repository/postgres/index.js';
-import { CreateMovementUseCase, ListMovementsUseCase, GetMovementByIdUseCase, DeleteMovementUseCase, GetMovementSummaryUseCase } from '../../use-cases/index.js';
+import {
+    CreateMovementUseCase,
+    ListMovementsUseCase,
+    GetMovementByIdUseCase,
+    DeleteMovementUseCase,
+    GetMovementSummaryUseCase,
+} from '../../use-cases/index.js';
 import { IdGeneratorAdapter } from '../../adapters/index.js';
 import { GetMovementSummaryController } from '../../controllers/movement/get-summary.js';
 
@@ -18,7 +29,12 @@ export const makeCreateMovementController = () => {
     const createMovementRepo = new PostgresCreateMovementRepository();
     const idGenerator = new IdGeneratorAdapter();
 
-    const useCase = new CreateMovementUseCase(getIngredientRepo, updateIngredientRepo, createMovementRepo, idGenerator);
+    const useCase = new CreateMovementUseCase(
+        getIngredientRepo,
+        updateIngredientRepo,
+        createMovementRepo,
+        idGenerator,
+    );
 
     return new CreateMovementController(useCase);
 };

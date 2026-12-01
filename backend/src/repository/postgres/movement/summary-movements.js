@@ -9,19 +9,25 @@ export class PostgresMovementSummaryRepository {
         const whereBase = { ingredientId, ingredient: { userId } };
         if (from || to) whereBase.createdAt = {};
         if (from) {
-            const fromDate = new Date(from)
-            whereBase.createdAt.gte = fromDate
+            const fromDate = new Date(from);
+            whereBase.createdAt.gte = fromDate;
         }
         if (to) {
             // Add 1 day to include entire day
-            const toDate = new Date(to)
-            toDate.setUTCDate(toDate.getUTCDate() + 1)
-            whereBase.createdAt.lt = toDate
+            const toDate = new Date(to);
+            toDate.setUTCDate(toDate.getUTCDate() + 1);
+            whereBase.createdAt.lt = toDate;
         }
 
         const [entradasAgg, saidasAgg] = await Promise.all([
-            prisma.movement.aggregate({ where: { ...whereBase, type: 'ENTRADA' }, _sum: { quantity: true } }),
-            prisma.movement.aggregate({ where: { ...whereBase, type: 'SAIDA' }, _sum: { quantity: true } }),
+            prisma.movement.aggregate({
+                where: { ...whereBase, type: 'ENTRADA' },
+                _sum: { quantity: true },
+            }),
+            prisma.movement.aggregate({
+                where: { ...whereBase, type: 'SAIDA' },
+                _sum: { quantity: true },
+            }),
         ]);
 
         const entradas = entradasAgg._sum.quantity || 0;

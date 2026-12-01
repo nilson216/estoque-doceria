@@ -4,7 +4,13 @@ import { prisma } from '../../../../prisma/prisma.js';
 const normalizeExpiryDate = (value) => {
     if (!value) return null;
     if (value instanceof Date) {
-        return new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()));
+        return new Date(
+            Date.UTC(
+                value.getUTCFullYear(),
+                value.getUTCMonth(),
+                value.getUTCDate(),
+            ),
+        );
     }
     if (typeof value === 'string') {
         const [year, month, day] = value.split('-').map(Number);
@@ -34,8 +40,10 @@ export class PostgresCreateIngredientRepository {
         }
         if (initialMovement && userId) {
             return await prisma.$transaction(async (tx) => {
-                const expiry = normalizeExpiryDate(createIngredientParams.expiryDate);
-                const owner = userId ?? null
+                const expiry = normalizeExpiryDate(
+                    createIngredientParams.expiryDate,
+                );
+                const owner = userId ?? null;
                 const existing = await tx.ingredient.findFirst({
                     where: {
                         name: createIngredientParams.name,
@@ -50,9 +58,14 @@ export class PostgresCreateIngredientRepository {
                     const updated = await tx.ingredient.update({
                         where: { id: existing.id },
                         data: {
-                            stockQuantity: (existing.stockQuantity || 0) + (initialMovement.quantity || 0),
+                            stockQuantity:
+                                (existing.stockQuantity || 0) +
+                                (initialMovement.quantity || 0),
                             // preserve/update observacao only if provided on the ingredient create params
-                            observacao: createIngredientParams.observacao ?? existing.observacao ?? null,
+                            observacao:
+                                createIngredientParams.observacao ??
+                                existing.observacao ??
+                                null,
                         },
                     });
 
@@ -77,7 +90,8 @@ export class PostgresCreateIngredientRepository {
                         id: createIngredientParams.id,
                         name: createIngredientParams.name,
                         unit: createIngredientParams.unit,
-                        stockQuantity: createIngredientParams.stockQuantity ?? 0,
+                        stockQuantity:
+                            createIngredientParams.stockQuantity ?? 0,
                         observacao: createIngredientParams.observacao ?? null,
                         expiryDate: expiry,
                         userId: owner,
@@ -107,7 +121,9 @@ export class PostgresCreateIngredientRepository {
                 unit: createIngredientParams.unit,
                 stockQuantity: createIngredientParams.stockQuantity ?? 0,
                 observacao: createIngredientParams.observacao ?? null,
-                expiryDate: normalizeExpiryDate(createIngredientParams.expiryDate),
+                expiryDate: normalizeExpiryDate(
+                    createIngredientParams.expiryDate,
+                ),
                 userId: userId ?? null,
             },
         });

@@ -6,7 +6,9 @@ export class IngredientNotFoundError extends Error {
 }
 export class InsufficientStockError extends Error {
     constructor(ingredientId, requestedQuantity, availableQuantity) {
-        super(`Insufficient stock for ingredient with id ${ingredientId}. Requested: ${requestedQuantity}, Available: ${availableQuantity}.`);
+        super(
+            `Insufficient stock for ingredient with id ${ingredientId}. Requested: ${requestedQuantity}, Available: ${availableQuantity}.`,
+        );
         this.name = 'InsufficientStockError';
     }
 }

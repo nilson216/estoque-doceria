@@ -9,10 +9,7 @@ export class PostgresDeleteMovementRepository {
         const result = await prisma.movement.deleteMany({
             where: {
                 id,
-                OR: [
-                    { userId },
-                    { ingredient: { userId } },
-                ],
+                OR: [{ userId }, { ingredient: { userId } }],
             },
         });
 
@@ -24,12 +21,19 @@ export class PostgresDeleteMovementRepository {
                     include: { ingredient: true },
                 });
                 if (!mv) {
-                    console.warn(`[DeleteMovement] movement not found id=${id} (userId=${userId})`);
+                    console.warn(
+                        `[DeleteMovement] movement not found id=${id} (userId=${userId})`,
+                    );
                 } else {
-                    console.warn(`[DeleteMovement] denied id=${id} requestUser=${userId} movementUser=${mv.userId} ingredientUser=${mv.ingredient?.userId || 'null'}`);
+                    console.warn(
+                        `[DeleteMovement] denied id=${id} requestUser=${userId} movementUser=${mv.userId} ingredientUser=${mv.ingredient?.userId || 'null'}`,
+                    );
                 }
             } catch (logErr) {
-                console.error('[DeleteMovement] failed to fetch movement for debug logging', logErr);
+                console.error(
+                    '[DeleteMovement] failed to fetch movement for debug logging',
+                    logErr,
+                );
             }
             return null;
         }

@@ -36,7 +36,9 @@ usersRouter.post('/', async (request, response) => {
 usersRouter.get('/', auth, async (request, response) => {
     const listUsersController = makeListUsersController();
 
-    const { statusCode, body } = await listUsersController.execute({ query: request.query });
+    const { statusCode, body } = await listUsersController.execute({
+        query: request.query,
+    });
 
     response.status(statusCode).send(body);
 });
@@ -87,7 +89,9 @@ usersRouter.post('/refresh-token', async (request, response) => {
 usersRouter.get('/:id', auth, async (request, response) => {
     const getUserByIdController = makeGetUserByIdController();
 
-    const { statusCode, body } = await getUserByIdController.execute({ params: { userId: request.params.id } });
+    const { statusCode, body } = await getUserByIdController.execute({
+        params: { userId: request.params.id },
+    });
 
     response.status(statusCode).send(body);
 });
@@ -95,7 +99,10 @@ usersRouter.get('/:id', auth, async (request, response) => {
 usersRouter.put('/:id', auth, async (request, response) => {
     const updateUserController = makeUpdateUserController();
 
-    const { statusCode, body } = await updateUserController.execute({ params: { userId: request.params.id }, body: request.body });
+    const { statusCode, body } = await updateUserController.execute({
+        params: { userId: request.params.id },
+        body: request.body,
+    });
 
     response.status(statusCode).send(body);
 });
@@ -103,7 +110,9 @@ usersRouter.put('/:id', auth, async (request, response) => {
 usersRouter.delete('/:id', auth, async (request, response) => {
     const deleteUserController = makeDeleteUserController();
 
-    const { statusCode, body } = await deleteUserController.execute({ params: { userId: request.params.id } });
+    const { statusCode, body } = await deleteUserController.execute({
+        params: { userId: request.params.id },
+    });
 
     response.status(statusCode).send(body);
 });

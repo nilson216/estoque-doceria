@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import { auth } from '../middlewares/auth.js';
 import {
-        makeCreateMovementController,
-        makeListMovementsController,
-        makeGetMovementByIdController,
-        makeDeleteMovementController,
+    makeCreateMovementController,
+    makeListMovementsController,
+    makeGetMovementByIdController,
+    makeDeleteMovementController,
 } from '../factories/controllers/movement.js';
 
 /*
@@ -39,4 +39,3 @@ movementsRouter.delete('/:id', auth, (req, res) =>
         .execute({ params: { id: req.params.id }, userId: req.userId })
         .then((r) => res.status(r.statusCode).json(r.body)),
 );
-

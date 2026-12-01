@@ -13,7 +13,10 @@ export class GetMovementSummaryController {
             const to = params.to || params.toDate || null;
 
             const userId = httpRequest.userId || null;
-            const result = await this.getMovementSummaryUseCase.execute({ ingredientId, from, to }, userId);
+            const result = await this.getMovementSummaryUseCase.execute(
+                { ingredientId, from, to },
+                userId,
+            );
             return ok(result);
         } catch (error) {
             console.error(error);

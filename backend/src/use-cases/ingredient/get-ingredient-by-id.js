@@ -4,6 +4,9 @@ export class GetIngredientByIdUseCase {
     }
 
     async execute(ingredientId, userId = null) {
-        return await this.getIngredientByIdRepository.execute(ingredientId, userId);
+        return await this.getIngredientByIdRepository.execute(
+            ingredientId,
+            userId,
+        );
     }
 }

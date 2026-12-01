@@ -9,7 +9,10 @@ export class DeleteMovementController {
         try {
             const id = httpRequest.params?.id;
             const userId = httpRequest.userId || null;
-            const deleted = await this.deleteMovementUseCase.execute(id, userId);
+            const deleted = await this.deleteMovementUseCase.execute(
+                id,
+                userId,
+            );
             if (!deleted) return notFound();
             return ok(deleted);
         } catch (error) {

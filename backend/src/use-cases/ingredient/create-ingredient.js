@@ -8,7 +8,10 @@ export class CreateIngredientUseCase {
         const id = this.idGeneratorAdapter.execute();
         const ingredient = { ...createIngredientParams, id };
         // repository will handle atomic creation of initial movement when provided
-        const created = await this.createIngredientRepository.execute(ingredient, userId);
+        const created = await this.createIngredientRepository.execute(
+            ingredient,
+            userId,
+        );
         return created;
     }
 }

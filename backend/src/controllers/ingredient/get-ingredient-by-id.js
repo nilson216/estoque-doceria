@@ -9,8 +9,12 @@ export class GetIngredientByIdController {
         try {
             const { id } = httpRequest.params || {};
             const userId = httpRequest.userId || null;
-            const ingredient = await this.getIngredientByIdUseCase.execute(id, userId);
-            if (!ingredient) return notFound({ message: 'Ingredient not found' });
+            const ingredient = await this.getIngredientByIdUseCase.execute(
+                id,
+                userId,
+            );
+            if (!ingredient)
+                return notFound({ message: 'Ingredient not found' });
             return ok(ingredient);
         } catch (error) {
             console.error(error);

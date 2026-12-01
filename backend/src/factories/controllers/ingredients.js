@@ -64,7 +64,8 @@ export const makeDeleteIngredientController = () => {
 
 // Movements: reuse existing create movement factory if available
 import { makeCreateMovementController as makeCreateMovementControllerFromMovementFactory } from './movement.js';
-export const makeCreateMovementController = () => makeCreateMovementControllerFromMovementFactory();
+export const makeCreateMovementController = () =>
+    makeCreateMovementControllerFromMovementFactory();
 
 export const makeListMovementsController = () => {
     const listRepo = new PostgresListMovementsByIngredientRepository();

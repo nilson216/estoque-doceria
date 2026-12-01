@@ -9,10 +9,7 @@ export class PostgresGetIngredientByIdRepository {
         return await prisma.ingredient.findFirst({
             where: {
                 id: ingredientId,
-                OR: [
-                    { userId: userId },
-                    { userId: null },
-                ],
+                OR: [{ userId: userId }, { userId: null }],
             },
         });
     }

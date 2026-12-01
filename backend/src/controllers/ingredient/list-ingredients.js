@@ -16,8 +16,21 @@ export class ListIngredientsController {
             const expiryTo = query.expiryTo || null;
 
             const userId = httpRequest.userId || null;
-            const result = await this.listIngredientsUseCase.execute({ page, limit, createdFrom, createdTo, expiryFrom, expiryTo, userId });
-            return ok({ items: result.items, total: result.total, page, limit });
+            const result = await this.listIngredientsUseCase.execute({
+                page,
+                limit,
+                createdFrom,
+                createdTo,
+                expiryFrom,
+                expiryTo,
+                userId,
+            });
+            return ok({
+                items: result.items,
+                total: result.total,
+                page,
+                limit,
+            });
         } catch (error) {
             console.error(error);
             return serverError();

@@ -1,4 +1,7 @@
-import { InsufficientStockError, IngredientNotFoundError } from '../../errors/ingredient.js';
+import {
+    InsufficientStockError,
+    IngredientNotFoundError,
+} from '../../errors/ingredient.js';
 import { prisma } from '../../../prisma/prisma.js';
 
 /*
@@ -15,7 +18,12 @@ import { prisma } from '../../../prisma/prisma.js';
 */
 
 export class CreateMovementUseCase {
-    constructor(getIngredientRepo, updateIngredientRepo, createMovementRepo, idGeneratorAdapter) {
+    constructor(
+        getIngredientRepo,
+        updateIngredientRepo,
+        createMovementRepo,
+        idGeneratorAdapter,
+    ) {
         this.getIngredientRepo = getIngredientRepo;
         this.updateIngredientRepo = updateIngredientRepo;
         this.createMovementRepo = createMovementRepo;
@@ -24,7 +32,10 @@ export class CreateMovementUseCase {
 
     async execute({ ingredientId, userId, type, quantity, observacao }) {
         // obtém ingrediente atual — validar se o requisitante tem acesso (owner or global)
-        const ingredient = await this.getIngredientRepo.execute(ingredientId, userId ?? null);
+        const ingredient = await this.getIngredientRepo.execute(
+            ingredientId,
+            userId ?? null,
+        );
         if (!ingredient) {
             throw new IngredientNotFoundError(ingredientId);
         }
@@ -35,28 +46,40 @@ export class CreateMovementUseCase {
         }
 
         const movementId = this.idGeneratorAdapter.execute();
-        const newStock = type === 'ENTRADA'
-            ? ingredient.stockQuantity + quantity
-            : ingredient.stockQuantity - quantity;
+        const newStock =
+            type === 'ENTRADA'
+                ? ingredient.stockQuantity + quantity
+                : ingredient.stockQuantity - quantity;
 
         // executa transação: cria movimento e atualiza stock (e soft-delete se zerar)
         const result = await prisma.$transaction(async (tx) => {
-            const createdMovement = await this.createMovementRepo.execute({
-                id: movementId,
-                type,
-                quantity,
-                observacao: observacao ?? null,
-                ingredientId,
-                userId,
-            }, tx);
+            const createdMovement = await this.createMovementRepo.execute(
+                {
+                    id: movementId,
+                    type,
+                    quantity,
+                    observacao: observacao ?? null,
+                    ingredientId,
+                    userId,
+                },
+                tx,
+            );
 
-            const updateParams = { stockQuantity: newStock, __allowStockUpdate: true };
+            const updateParams = {
+                stockQuantity: newStock,
+                __allowStockUpdate: true,
+            };
             if (newStock === 0) {
                 updateParams.deletedAt = new Date();
             }
 
             // pass the ingredient owner id so repository ownership check passes
-            const updatedIngredient = await this.updateIngredientRepo.execute(ingredientId, updateParams, ingredient.userId ?? null, tx);
+            const updatedIngredient = await this.updateIngredientRepo.execute(
+                ingredientId,
+                updateParams,
+                ingredient.userId ?? null,
+                tx,
+            );
             return { createdMovement, updatedIngredient };
         });
         return result;

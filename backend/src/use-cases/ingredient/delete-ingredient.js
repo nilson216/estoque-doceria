@@ -4,6 +4,9 @@ export class DeleteIngredientUseCase {
     }
 
     async execute(ingredientId, userId = null) {
-        return await this.deleteIngredientRepository.execute(ingredientId, userId);
+        return await this.deleteIngredientRepository.execute(
+            ingredientId,
+            userId,
+        );
     }
 }

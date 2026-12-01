@@ -9,10 +9,7 @@ export class PostgresGetMovementByIdRepository {
         return await prisma.movement.findFirst({
             where: {
                 id,
-                OR: [
-                    { userId },
-                    { ingredient: { userId } },
-                ],
+                OR: [{ userId }, { ingredient: { userId } }],
             },
             include: { ingredient: true },
         });

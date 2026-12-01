@@ -6,7 +6,13 @@ import { IngredientNotFoundError } from '../../../errors/ingredient.js';
 const normalizeExpiryDate = (value) => {
     if (!value) return null;
     if (value instanceof Date) {
-        return new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()));
+        return new Date(
+            Date.UTC(
+                value.getUTCFullYear(),
+                value.getUTCMonth(),
+                value.getUTCDate(),
+            ),
+        );
     }
     if (typeof value === 'string') {
         const [year, month, day] = value.split('-').map(Number);
@@ -30,7 +36,9 @@ export class PostgresUpdateIngredientRepository {
             if (allowStock) {
                 // remove internal flag before persisting
                 delete data.__allowStockUpdate;
-            } else if (Object.prototype.hasOwnProperty.call(data, 'stockQuantity')) {
+            } else if (
+                Object.prototype.hasOwnProperty.call(data, 'stockQuantity')
+            ) {
                 // strip stock updates from external callers
                 delete data.stockQuantity;
             }
@@ -41,22 +49,35 @@ export class PostgresUpdateIngredientRepository {
 
             // If no updatable fields remain, return the current ingredient without performing an update
             if (Object.keys(data).length === 0) {
-                return await tx.ingredient.findFirst({ where: { id: ingredientId, userId } });
+                return await tx.ingredient.findFirst({
+                    where: { id: ingredientId, userId },
+                });
             }
 
             // Ensure we only update ingredients owned by the user
-            return await tx.ingredient.updateMany({
-                where: { id: ingredientId, userId },
-                data,
-            }).then(async (res) => {
-                if (res.count === 0) {
-                    // no rows updated -> not found or not authorized
-                    throw new Prisma.PrismaClientKnownRequestError('Not Found', 'P2025', '0');
-                }
-                return await tx.ingredient.findUnique({ where: { id: ingredientId } });
-            });
+            return await tx.ingredient
+                .updateMany({
+                    where: { id: ingredientId, userId },
+                    data,
+                })
+                .then(async (res) => {
+                    if (res.count === 0) {
+                        // no rows updated -> not found or not authorized
+                        throw new Prisma.PrismaClientKnownRequestError(
+                            'Not Found',
+                            'P2025',
+                            '0',
+                        );
+                    }
+                    return await tx.ingredient.findUnique({
+                        where: { id: ingredientId },
+                    });
+                });
         } catch (error) {
-            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+            if (
+                error instanceof Prisma.PrismaClientKnownRequestError &&
+                error.code === 'P2025'
+            ) {
                 throw new IngredientNotFoundError(ingredientId);
             }
             throw error;

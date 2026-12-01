@@ -1,7 +1,15 @@
-import { badRequest, created, serverError, unauthorized } from '../helpers/index.js';
+import {
+    badRequest,
+    created,
+    serverError,
+    unauthorized,
+} from '../helpers/index.js';
 import { ZodError } from 'zod';
 import { createMovementSchema } from '../../schemas/movement.js';
-import { InsufficientStockError, IngredientNotFoundError } from '../../errors/ingredient.js';
+import {
+    InsufficientStockError,
+    IngredientNotFoundError,
+} from '../../errors/ingredient.js';
 
 /*
     CreateMovementController
@@ -26,12 +34,18 @@ export class CreateMovementController {
     async execute(httpRequest) {
         try {
             // require authenticated userId provided by middleware
-            const userId = httpRequest.userId || httpRequest.userId === 0 ? httpRequest.userId : null;
+            const userId =
+                httpRequest.userId || httpRequest.userId === 0
+                    ? httpRequest.userId
+                    : null;
             if (!userId) {
                 return unauthorized();
             }
             // build params ensuring ingredientId comes from route params and quantity is numeric
-            const params = { ...(httpRequest.body || {}), ingredientId: httpRequest.params?.ingredientId };
+            const params = {
+                ...(httpRequest.body || {}),
+                ingredientId: httpRequest.params?.ingredientId,
+            };
             if (params.quantity !== undefined) {
                 // coerce numeric strings to numbers for validation
                 params.quantity = Number(params.quantity);
@@ -46,18 +60,32 @@ export class CreateMovementController {
             // return both movement and updated ingredient so callers can react to stock changes
             return created(result);
         } catch (error) {
-                console.error('CreateMovementController caught error:', error && (error.stack || error.message || String(error)));
-                if (error instanceof ZodError) {
-                    // return detailed validation errors to help debugging
-                    console.error('Zod validation issues:', error.errors);
-                    const messages = error.errors?.map(e => e.message) || ['Validation error'];
-                    return badRequest({ message: messages.join('; '), issues: error.errors });
-                }
-            if (error instanceof InsufficientStockError || error instanceof IngredientNotFoundError) {
+            console.error(
+                'CreateMovementController caught error:',
+                error && (error.stack || error.message || String(error)),
+            );
+            if (error instanceof ZodError) {
+                // return detailed validation errors to help debugging
+                console.error('Zod validation issues:', error.errors);
+                const messages = error.errors?.map((e) => e.message) || [
+                    'Validation error',
+                ];
+                return badRequest({
+                    message: messages.join('; '),
+                    issues: error.errors,
+                });
+            }
+            if (
+                error instanceof InsufficientStockError ||
+                error instanceof IngredientNotFoundError
+            ) {
                 console.error('Domain error:', error.message);
                 return badRequest({ message: error.message });
             }
-            console.error('Unhandled error in CreateMovementController:', error);
+            console.error(
+                'Unhandled error in CreateMovementController:',
+                error,
+            );
             return serverError();
         }
     }

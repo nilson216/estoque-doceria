@@ -4,6 +4,10 @@ export class UpdateIngredientUseCase {
     }
 
     async execute(ingredientId, updateParams, userId = null) {
-        return await this.updateIngredientRepository.execute(ingredientId, updateParams, userId);
+        return await this.updateIngredientRepository.execute(
+            ingredientId,
+            updateParams,
+            userId,
+        );
     }
 }
